@@ -1,0 +1,43 @@
+name: Debug App Token
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  debug:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate client GitHub App token
+        uses: tibdex/github-app-token@v2
+        id: token_client
+        with:
+          app_id: ${{ vars.client_APP_ID }}
+          private_key: ${{ secrets.client_SYNC_PRIVATE_KEY }}
+          installation_retrieval_mode: organization
+          installation_retrieval_payload: client
+
+      - name: Test token access
+        env:
+          GH_TOKEN: ${{ steps.token_client.outputs.token }}
+        run: |
+          echo "Token generated successfully"
+          echo "Token: ${GH_TOKEN:0:20}..."
+
+          echo ""
+          echo "=== Check what user this token represents ==="
+          gh api /user
+
+          echo ""
+          echo "=== List repositories accessible to this token ==="
+          gh api /user/repos --jq '.[] | {name, owner: .owner.login, private}'
+
+          echo ""
+          echo "=== Try to access client/claude-code-action ==="
+          gh api /repos/client/claude-code-action || echo "FAILED: Cannot access client/claude-code-action"
+
+          echo ""
+          echo "=== List all repos in client org ==="
+          gh api /orgs/client/repos --jq '.[] | {name, private}' || echo "FAILED: Cannot list client repos"
