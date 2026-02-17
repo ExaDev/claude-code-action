@@ -1,0 +1,43 @@
+name: Minimal Push Test
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate client GitHub App token
+        uses: tibdex/github-app-token@v2
+        id: token
+        with:
+          app_id: ${{ vars.client_APP_ID }}
+          private_key: ${{ secrets.client_SYNC_PRIVATE_KEY }}
+          installation_retrieval_mode: organization
+          installation_retrieval_payload: client
+
+      - name: Test push to client repo
+        env:
+          TARGET_TOKEN: ${{ steps.token.outputs.token }}
+        run: |
+          echo "Testing push to client/claude-code-action..."
+
+          # Add the client repo as a remote
+          git remote add client "https://x-access-token:${TARGET_TOKEN}@github.com/client/claude-code-action.git"
+
+          # Try to push current HEAD to main
+          echo "Attempting: git push client HEAD:main"
+          git push client HEAD:main || echo "Push failed with code: $?"
+
+          echo ""
+          echo "=== Remote URLs ==="
+          git remote -v
+
+          echo ""
+          echo "=== Testing with verbose output ==="
+          GIT_TRACE=1 GIT_CURL_VERBOSE=1 git push client HEAD:main 2>&1 | head -50 || true
