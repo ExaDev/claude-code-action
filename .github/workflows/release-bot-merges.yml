@@ -1,0 +1,30 @@
+# dependabot.yml enables auto-merge with GITHUB_TOKEN, and a push made with that token starts no workflow run, so ci.yml never releases the merged commit by itself. The merge completes after that workflow has ended, so this sweeps on a schedule: when main's head has had no CI run, it dispatches one.
+name: Release bot merges
+
+on:
+  schedule:
+    - cron: "30 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write # to dispatch ci.yml
+  contents: read # to read main's head
+
+jobs:
+  dispatch:
+    name: Dispatch CI for an unbuilt head
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Dispatch ci.yml unless main's head already has a run
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          sha=$(gh api "repos/${GITHUB_REPOSITORY}/commits/main" --jq .sha)
+          runs=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?head_sha=${sha}" --jq '[.workflow_runs[] | select(.event == "push" or .event == "workflow_dispatch")] | length')
+          if [ "$runs" -eq 0 ]; then
+            gh workflow run ci.yml --ref main --repo "${GITHUB_REPOSITORY}"
+          else
+            echo "${sha} already has a CI run."
+          fi
