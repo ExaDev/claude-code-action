@@ -6,6 +6,11 @@ on:
     - cron: "30 */6 * * *"
   workflow_dispatch:
 
+# A scheduled tick and a manual run reading the same head together would both dispatch it.
+concurrency:
+  group: release-bot-merges
+  cancel-in-progress: false
+
 permissions:
   actions: write # to dispatch ci.yml
   contents: read # to read main's head
