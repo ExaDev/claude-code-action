@@ -15,7 +15,8 @@
     "lint:fix": "eslint --fix .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "bash scripts/execution-scripts.test.sh && bash scripts/prompt-file.test.sh && bash scripts/review-ledger.test.sh && bash scripts/pull-request-facts.test.sh && bash scripts/dependabot-workflow.test.sh && bash scripts/release-trigger.test.sh && node scripts/release-notes.test.mts && bash scripts/headroom-setup.test.sh && bash scripts/headroom-pins.test.sh && bash scripts/headroom-pins.sh && bash scripts/public-repository-references.test.sh && bash scripts/public-repository-references.sh"
+    "test:release-notes": "node scripts/release-notes.test.mts",
+    "test": "bash scripts/execution-scripts.test.sh && bash scripts/prompt-file.test.sh && bash scripts/review-ledger.test.sh && bash scripts/pull-request-facts.test.sh && bash scripts/dependabot-workflow.test.sh && bash scripts/release-trigger.test.sh && bash scripts/headroom-setup.test.sh && bash scripts/headroom-pins.test.sh && bash scripts/headroom-pins.sh && bash scripts/public-repository-references.test.sh && bash scripts/public-repository-references.sh"
   },
   "devDependencies": {
     "@anthropic-ai/claude-code": "2.1.354",
@@ -26,6 +27,7 @@
     "@exadev/eslint-config": "2.12.3",
     "@semantic-release/changelog": "7.0.0",
     "@semantic-release/git": "11.0.1",
+    "@semantic-release/release-notes-generator": "14.1.1",
     "@types/node": "26.6.12",
     "conventional-changelog-conventionalcommits": "9.3.1",
     "eslint": "10.17.0",
