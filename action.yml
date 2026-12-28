@@ -1524,6 +1524,8 @@ runs:
       run: |
         set -euo pipefail
 
+        # Every python3 call here passes -I: the working directory is the checked-out pull request, and without it a json.py or urllib package there is imported in place of the standard library.
+        #
         # Installing or pulling Headroom takes under two minutes on a healthy runner. This limit leaves a slower one some room while still failing inside a short job's own timeout, which would otherwise cancel the whole job and report nothing about why.
         readonly SETUP_TIMEOUT_SECONDS=180
 
@@ -1544,7 +1546,7 @@ runs:
         if [ "$HEADROOM_INSTALL_METHOD" = "docker" ]; then
           #
           # Fixed at 7 days, matching the pip branch's own policy below and this organisation's npm/pnpm min-release-age policy. Uses the raw OCI Distribution API (anonymous pull token, manifest, config blob), not GitHub's own package-version API -- that one needs authentication a consuming repository's ambient token will not generally have against a third-party org's package (confirmed: an unauthenticated request returns 401), whereas the registry protocol itself supports fully anonymous access for a public image, the same way `docker pull` itself works with no login. The heredoc body below is at this step's own run: | base indentation (8 spaces), same reasoning as the pip branch's own heredoc further down.
-          python3 - <<'HEADROOM_DOCKER_AGE_CHECK_EOF'
+          python3 -I - <<'HEADROOM_DOCKER_AGE_CHECK_EOF'
         import json
         import os
         import re
@@ -1647,7 +1649,7 @@ runs:
           # pip (the default): headroom-ai[proxy] is the minimal extra for running just the proxy -- it skips the AST-aware code-compression and Bedrock backend support the docker image bundles unconditionally via HEADROOM_EXTRAS=proxy,code,bedrock. ubuntu-latest ships Python 3 already, so no separate runtime setup is needed. Installed into a dedicated venv, not the system Python directly: modern Ubuntu runner images enforce PEP 668 (externally-managed-environment) and refuse a bare `pip install` outright, and a venv is the cleaner fix regardless -- no risk of colliding with whatever else in the job already uses the system Python. Binds 127.0.0.1 directly -- there is no container networking layer here, so unlike the docker branch above there is no need to bind 0.0.0.0 anywhere first and confine it via a published-port mapping.
           #
           # Fixed at 7 days, matching this organisation's own npm/pnpm min-release-age policy exactly -- that policy is a global constant too, not a per-project setting, so this mirrors it rather than adding a new configurable input nobody has asked to tune. Reads HEADROOM_VERSION from the process environment (os.environ), not interpolated into the script's own source text -- a fetched value substituted directly into a Python literal is exactly the fragile pattern that broke silently once already in this file's own development. Only stdlib (urllib.request) is used: no extra dependency needed just to check a date before the real install below. The heredoc body below is written at this step's own run: | base indentation (8 spaces), not the deeper level the surrounding bash if/else is nested at -- YAML's literal block scalar strips exactly the base amount uniformly from every line, so writing the Python body any deeper here would leave it with stray leading whitespace once YAML hands the string to bash, breaking both Python's own indentation rules and the plain (non-dash) heredoc terminator's required exact match.
-          python3 - <<'HEADROOM_AGE_CHECK_EOF'
+          python3 -I - <<'HEADROOM_AGE_CHECK_EOF'
         import json
         import os
         import sys
@@ -1686,7 +1688,7 @@ runs:
         print(f"headroom-ai=={version} published {age_days} day(s) ago, at or past the {MIN_AGE_DAYS}-day minimum.")
         HEADROOM_AGE_CHECK_EOF
 
-          python3 -m venv /tmp/headroom-venv
+          python3 -I -m venv /tmp/headroom-venv
           bounded "pip install of headroom-ai==${HEADROOM_VERSION}" /tmp/headroom-venv/bin/pip install --quiet --disable-pip-version-check "headroom-ai[proxy]==${HEADROOM_VERSION}"
           nohup /tmp/headroom-venv/bin/headroom proxy --host 127.0.0.1 --port "${HEADROOM_PORT}" > /tmp/headroom-proxy.log 2>&1 &
           echo "$!" > /tmp/headroom-proxy.pid

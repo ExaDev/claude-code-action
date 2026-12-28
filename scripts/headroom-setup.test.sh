@@ -120,6 +120,7 @@ fetch_count() { wc -l < "${work_dir}/fetches" | tr -d ' '; }
 expect_equal "a healthy pip install succeeds" "0" "$(run_headroom)"
 expect_contains "the install runs under a time limit" "180" "$(cat "${work_dir}/timeout-limits" 2>/dev/null || true)"
 expect_contains "the readiness probe bounds each request" "--max-time" "$(cat "${work_dir}/curl-calls")"
+expect_equal "every python3 call is isolated from the checkout" "" "$(grep '^no' "${work_dir}/python-calls" || true)"
 
 expect_equal "a stalled pip install fails the step" "1" "$(run_headroom STALL_SECONDS=60)"
 expect_contains "a stalled pip install says what timed out" "::error::pip install of headroom-ai==1.2.3 did not finish within 180 seconds" "$(log)"
