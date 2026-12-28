@@ -1,3 +1,11 @@
+## [1.25.2](https://github.com/ExaDev/claude-code-action/compare/v1.25.1...v1.25.2) (2026-12-28)
+
+### Bug Fixes
+
+- **headroom:** allow a slow runner longer before stopping setup ([afd6822](https://github.com/ExaDev/claude-code-action/commit/afd6822c480ccae584d15adb52d28e4e116b06de))
+- **headroom:** bound the setup commands and retry release-age requests ([ffc6f43](https://github.com/ExaDev/claude-code-action/commit/ffc6f43a7fba42063cfd24a26a186f1f08aa1c05)), closes [ExaDev/claude-code-action#271](https://github.com/ExaDev/claude-code-action/issues/271) [ExaDev/claude-code-action#268](https://github.com/ExaDev/claude-code-action/issues/268)
+- **headroom:** isolate the setup python calls from the checkout ([5c98706](https://github.com/ExaDev/claude-code-action/commit/5c987063e92274005e94d92bc5b998f3347878ec))
+
 ## [1.25.1](https://github.com/ExaDev/claude-code-action/compare/v1.25.0...v1.25.1) (2026-12-27)
 
 ## [1.25.0](https://github.com/ExaDev/claude-code-action/compare/v1.24.2...v1.25.0) (2026-11-27)
