@@ -66,6 +66,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx turbo run typecheck
+      # Here, not in `npm test`: it imports the release plugins, and the test job installs no packages.
+      - run: npm run test:release-notes
 
   lint:
     name: Lint
