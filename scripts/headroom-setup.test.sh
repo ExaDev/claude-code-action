@@ -118,12 +118,12 @@ log() { cat "${work_dir}/stdout"; }
 fetch_count() { wc -l < "${work_dir}/fetches" | tr -d ' '; }
 
 expect_equal "a healthy pip install succeeds" "0" "$(run_headroom)"
-expect_contains "the install runs under a time limit" "180" "$(cat "${work_dir}/timeout-limits" 2>/dev/null || true)"
+expect_contains "the install runs under a time limit" "300" "$(cat "${work_dir}/timeout-limits" 2>/dev/null || true)"
 expect_contains "the readiness probe bounds each request" "--max-time" "$(cat "${work_dir}/curl-calls")"
 expect_equal "every python3 call is isolated from the checkout" "" "$(grep '^no' "${work_dir}/python-calls" || true)"
 
 expect_equal "a stalled pip install fails the step" "1" "$(run_headroom STALL_SECONDS=60)"
-expect_contains "a stalled pip install says what timed out" "::error::pip install of headroom-ai==1.2.3 did not finish within 180 seconds" "$(log)"
+expect_contains "a stalled pip install says what timed out" "::error::pip install of headroom-ai==1.2.3 did not finish within 300 seconds" "$(log)"
 
 expect_equal "a failing pip install keeps its own status" "3" "$(run_headroom PIP_STATUS=3)"
 expect_contains "a failing pip install is not reported as a stall" "::error::pip install of headroom-ai==1.2.3 failed with status 3" "$(log)"
@@ -145,7 +145,7 @@ expect_equal "a too-new release is not retried" "1" "$(fetch_count)"
 
 expect_equal "a docker start with a transient registry failure succeeds" "0" "$(run_headroom HEADROOM_INSTALL_METHOD=docker FETCH_FAILURES=2)"
 expect_equal "a stalled docker run fails the step" "1" "$(run_headroom HEADROOM_INSTALL_METHOD=docker STALL_SECONDS=60)"
-expect_contains "a stalled docker run says what timed out" "did not finish within 180 seconds" "$(log)"
+expect_contains "a stalled docker run says what timed out" "did not finish within 300 seconds" "$(log)"
 expect_equal "a failing docker run keeps its own status" "125" "$(run_headroom HEADROOM_INSTALL_METHOD=docker DOCKER_STATUS=125)"
 
 finish

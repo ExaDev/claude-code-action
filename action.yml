@@ -1526,8 +1526,8 @@ runs:
 
         # Every python3 call here passes -I: the working directory is the checked-out pull request, and without it a json.py or urllib package there is imported in place of the standard library.
         #
-        # Installing or pulling Headroom takes under two minutes on a healthy runner. This limit leaves a slower one some room while still failing inside a short job's own timeout, which would otherwise cancel the whole job and report nothing about why.
-        readonly SETUP_TIMEOUT_SECONDS=180
+        # The slowest successful setup measured on a busy self-hosted runner, proxy start included, took under 120 seconds. The limit is two and a half times that, so a slow runner still finishes, and half of a ten-minute job limit, so a stall is normally reported by this step rather than by the job being cancelled.
+        readonly SETUP_TIMEOUT_SECONDS=300
 
         # Runs a command under that limit, naming it in the error. timeout exits 124 when the limit is reached, or 137 when the command ignored the first signal and had to be killed.
         bounded() {
