@@ -1,3 +1,15 @@
+## [1.25.3](https://github.com/ExaDev/claude-code-action/compare/v1.25.2...v1.25.3) (2026-12-29)
+
+### Bug Fixes
+
+- **release:** list every releasing commit type in notes ([6c92f99](https://github.com/ExaDev/claude-code-action/commit/6c92f994041d8fd50e6608c825a4948a1b790e67))
+- **release:** run the release notes check where packages are installed ([9450259](https://github.com/ExaDev/claude-code-action/commit/94502594e9d46ec81622d993bcf2ed200bffbb1b))
+
+### Build System
+
+- **deps-dev:** bump @anthropic-ai/claude-code from 2.1.352 to 2.1.354 ([9137386](https://github.com/ExaDev/claude-code-action/commit/91373867506cfa224b4180e6458aceb6bdc5d2d4))
+- **deps-dev:** bump lint-staged ([4e3f367](https://github.com/ExaDev/claude-code-action/commit/4e3f367b5edf0e4ee44aa8f55baf2ea7fe0835f3))
+
 ## [1.25.2](https://github.com/ExaDev/claude-code-action/compare/v1.25.1...v1.25.2) (2026-12-28)
 
 ### Bug Fixes
